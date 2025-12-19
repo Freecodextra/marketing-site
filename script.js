@@ -61,13 +61,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // --- EMAILJS CONFIGURATION ---
         // Replace these with your actual IDs from EmailJS Dashboard
-        const SERVICE_ID = "service_5txwqws";
+        const SERVICE_ID = "service_c5nhg6w";
         const TEMPLATE_ID = "template_s0nx3jb";
         const PUBLIC_KEY = "Eb7iO5h0jHAmQcrl9";
 
         try {
-            // Initialize EmailJS
-            emailjs.init(PUBLIC_KEY);
+            // Initialize EmailJS - Correct format for v4
+            emailjs.init({
+                publicKey: PUBLIC_KEY,
+            });
 
             // Send parameters to the template
             const templateParams = {
@@ -82,11 +84,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 demoForm.classList.add('hidden');
                 demoSuccess.classList.remove('hidden');
             } else {
-                throw new Error('Failed to send email');
+                throw new Error(response.text || 'Failed to send email');
             }
         } catch (error) {
             console.error('EmailJS Error:', error);
-            alert('Something went wrong. Please check your EmailJS configuration or internet connection.');
+            // Provide a more detailed error message to help the user debug
+            const errorMsg = error?.text || error?.message || 'Unknown error';
+            alert(`EmailJS Error: ${errorMsg}\n\nCommon fixes:\n1. Ensure Public Key, Service ID, and Template ID are 100% correct.\n2. Ensure your Email Service is "Active" in EmailJS Dashboard.\n3. Check if you reached your daily free limit (200 emails).`);
+            
             btn.disabled = false;
             btn.textContent = originalText;
         }
