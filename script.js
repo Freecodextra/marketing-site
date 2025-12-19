@@ -1,0 +1,103 @@
+/* 
+   ASMS Landing Page Interactions
+*/
+
+document.addEventListener('DOMContentLoaded', () => {
+
+    // 1. Navigation Scroll Effect
+    const header = document.querySelector('.header');
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 50) {
+            header.classList.add('scrolled');
+        } else {
+            header.classList.remove('scrolled');
+        }
+    });
+
+    // 2. Mobile Menu Toggle (Basic)
+    const menuToggle = document.querySelector('.menu-toggle');
+    const navLinks = document.querySelector('.nav-links');
+    
+    menuToggle?.addEventListener('click', () => {
+        navLinks.classList.toggle('active');
+        // Simple toggle for mobile - CSS for .active would be needed for a full menu
+    });
+
+    // 3. Scroll Animations (Intersection Observer)
+    const observerOptions = {
+        threshold: 0.1
+    };
+
+    const animateOnScroll = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('animated');
+                animateOnScroll.unobserve(entry.target);
+            }
+        });
+    }, observerOptions);
+
+    // Apply to elements with animate-up class
+    document.querySelectorAll('.animate-up, .feature-card, .gallery-item').forEach(el => {
+        animateOnScroll.observe(el);
+    });
+
+    // 4. Demo Form Handling
+    const demoForm = document.getElementById('demoForm');
+    const demoSuccess = document.getElementById('demoSuccess');
+    const userEmailInput = document.getElementById('demo-email');
+
+    demoForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const email = userEmailInput.value;
+        if (!email) return;
+
+        // Show loading state on button
+        const btn = demoForm.querySelector('button');
+        const originalText = btn.textContent;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending Details...';
+
+        try {
+            // API call to the Django backend
+            const response = await fetch('https://asms-backend.onrender.com/api/notifications/demo-request/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ email: email }),
+            });
+
+            if (response.ok) {
+                // Hide form, show success
+                demoForm.classList.add('hidden');
+                demoSuccess.classList.remove('hidden');
+            } else {
+                const data = await response.json();
+                alert(data.detail || 'Something went wrong. Please try again.');
+                btn.disabled = false;
+                btn.textContent = originalText;
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Could not connect to the server. Please check your internet connection and try again.');
+            btn.disabled = false;
+            btn.textContent = originalText;
+        }
+    });
+
+    // 5. Smooth Scroll for all anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                window.scrollTo({
+                    top: target.offsetTop - 80, // Account for fixed header
+                    behavior: 'smooth'
+                });
+            }
+        });
+    });
+});
