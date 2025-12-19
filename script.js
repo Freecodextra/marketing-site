@@ -59,29 +59,34 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.disabled = true;
         btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending Details...';
 
-        try {
-            // API call to the Django backend
-            const response = await fetch('https://asms-backend.onrender.com/api/notifications/demo-request/', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ email: email }),
-            });
+        // --- EMAILJS CONFIGURATION ---
+        // Replace these with your actual IDs from EmailJS Dashboard
+        const SERVICE_ID = "service_5txwqws";
+        const TEMPLATE_ID = "template_s0nx3jb";
+        const PUBLIC_KEY = "Eb7iO5h0jHAmQcrl9";
 
-            if (response.ok) {
+        try {
+            // Initialize EmailJS
+            emailjs.init(PUBLIC_KEY);
+
+            // Send parameters to the template
+            const templateParams = {
+                user_email: email,
+                reply_to: 'codextrafreelancer@gmail.com'
+            };
+
+            const response = await emailjs.send(SERVICE_ID, TEMPLATE_ID, templateParams);
+
+            if (response.status === 200) {
                 // Hide form, show success
                 demoForm.classList.add('hidden');
                 demoSuccess.classList.remove('hidden');
             } else {
-                const data = await response.json();
-                alert(data.detail || 'Something went wrong. Please try again.');
-                btn.disabled = false;
-                btn.textContent = originalText;
+                throw new Error('Failed to send email');
             }
         } catch (error) {
-            console.error('Error:', error);
-            alert('Could not connect to the server. Please check your internet connection and try again.');
+            console.error('EmailJS Error:', error);
+            alert('Something went wrong. Please check your EmailJS configuration or internet connection.');
             btn.disabled = false;
             btn.textContent = originalText;
         }
